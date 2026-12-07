@@ -27,14 +27,23 @@ export async function loadSessionForUser(
   return data as SessionRecord;
 }
 
-export async function loadCharacterWithPersona(db: AdminClient, characterId: string): Promise<CharacterWithPersona> {
+/**
+ * service role 로 읽으므로 RLS 가 적용되지 않는다.
+ * userId 를 주면 개인 인물(owner_user_id)의 소유자가 맞는지 여기서 한 번 더 확인한다.
+ */
+export async function loadCharacterWithPersona(
+  db: AdminClient,
+  characterId: string,
+  userId?: string,
+): Promise<CharacterWithPersona> {
   const { data, error } = await db
     .from('agora_characters')
-    .select('id, code, name, name_en, lifetime_label, short_philosophy, character_personas:agora_character_personas(persona, persona_prompt)')
+    .select('id, code, name, name_en, lifetime_label, short_philosophy, owner_user_id, character_personas:agora_character_personas(persona, persona_prompt)')
     .eq('id', characterId)
     .maybeSingle();
   if (error) throw error;
   if (!data) throw new HttpError(404, 'Character not found');
+  if (userId && data.owner_user_id && data.owner_user_id !== userId) throw new HttpError(404, 'Character not found');
 
   const personaRow = Array.isArray(data.character_personas) ? data.character_personas[0] : data.character_personas;
   if (!personaRow) throw new HttpError(500, `Persona not configured for character ${data.code}`);

@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     const mode: PromptMode = message ? 'reply' : 'kickoff';
     if (mode === 'kickoff' && session.message_count > 0) throw new HttpError(409, 'Conversation already started');
 
-    const character = await loadCharacterWithPersona(db, session.character_id);
+    const character = await loadCharacterWithPersona(db, session.character_id, user.id);
 
     // 2. 사용자 메시지 저장 (응답 생성이 실패해도 사용자의 말은 남는다)
     if (message) {

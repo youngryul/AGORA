@@ -8,3 +8,8 @@ supabase/.temp
 supabase/functions/.env
 .idea/workspace.xml
 .DS_Store
+
+# 포실이 export (개인 데이터·키)
+scripts/.posil.env
+scripts/.posil-export/
+private/

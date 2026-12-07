@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
 
     let reflection: string | null = null;
     if ((userMessageCount ?? 0) > 0) {
-      const character = await loadCharacterWithPersona(db, session.character_id);
+      const character = await loadCharacterWithPersona(db, session.character_id, user.id);
       const context = await gatherContext(db, {
         mode: 'reflection',
         userId: user.id,
